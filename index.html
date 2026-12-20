@@ -15,16 +15,29 @@ button{font-size:22px;padding:18px 35px;border-radius:50px;border:0;background:#
 <div id="t">دوس الزر واحجي وياي</div>
 <button onclick="go()">🎤 احجي</button>
 <script>
+let voices=[];
+function loadV(){voices=speechSynthesis.getVoices()}
+loadV();speechSynthesis.onvoiceschanged=loadV;
+function speak(a){
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(a);
+u.lang='ar-SA';
+let v=voices.find(x=>x.lang.startsWith('ar'));
+if(v)u.voice=v;
+u.rate=0.95;
+speechSynthesis.speak(u);
+}
 function go(){
+speak('اسمعك');
 let R=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!R){document.getElementById('t').innerText='المتصفح ما يدعم الصوت، افتحني من سفاري';return}
+if(!R){document.getElementById('t').innerText='افتحني من سفاري';return}
 let r=new R();r.lang='ar-IQ';r.start();
 document.getElementById('t').innerText='اسمعك...';
 r.onresult=e=>{
 let s=e.results[0][0].transcript;
-let a='سمعتك تكول: '+s;
+let a='سمعتك تكول '+s;
 document.getElementById('t').innerText=a;
-let u=new SpeechSynthesisUtterance(a);u.lang='ar-IQ';speechSynthesis.speak(u);
+speak(a);
 }
 }
 </script>
